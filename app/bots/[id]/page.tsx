@@ -280,6 +280,9 @@ export default function BotManagePage() {
                         Select requested BigInt permissions to generate an OAuth2 authorize URL for server admins.
                       </p>
                     </div>
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+                      E2E Encryption is enabled here when a Space activates E2E. Bots cannot read content inside E2E encrypted channels (they receive [Encrypted] metadata only and REST sends return 403).
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {BOT_PERMISSION_PRESETS.map((p) => {
                         const active = selectedPerms.includes(p.bit);
