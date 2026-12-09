@@ -43,6 +43,12 @@ export const GATEWAY_INTENTS = [
     label: 'Interactions',
     description: 'Receive slash commands, button clicks, select menus, and modal submits.',
   },
+  {
+    bit: 1 << 7,
+    key: 'VOICE_CONNECT',
+    label: 'Voice Connect (voice.connect)',
+    description: 'Join Space voice channels and stream 48kHz PCM audio via LiveKit.',
+  },
 ] as const;
 
 export const BOT_PERMISSION_PRESETS = [
@@ -52,6 +58,7 @@ export const BOT_PERMISSION_PRESETS = [
   { key: 'MANAGE_ROLES', bit: PermissionBits.MANAGE_ROLES, label: 'Manage Member Roles' },
   { key: 'ADD_REACTIONS', bit: PermissionBits.ADD_REACTIONS, label: 'Add Reactions' },
   { key: 'EMBED_LINKS', bit: PermissionBits.EMBED_LINKS, label: 'Embed Rich Cards' },
+  { key: 'CONNECT', bit: PermissionBits.CONNECT, label: 'Connect to Voice Channels' },
 ] as const;
 
 export function combineIntentsBitmask(selectedBits: number[]): number {
@@ -76,11 +83,14 @@ export interface SlashCommandOption {
   required: boolean;
 }
 
+export type BotCommandType = 'slash' | 'message_context' | 'user_context';
+
 export interface BotCommand {
   _id?: string;
   botId: string;
   name: string;
   description: string;
+  type?: BotCommandType;
   options: SlashCommandOption[];
   defaultMemberPermissions?: string;
 }
@@ -280,6 +290,7 @@ export const developerApi = {
     command: {
       name: string;
       description: string;
+      type?: BotCommandType;
       options: SlashCommandOption[];
       defaultMemberPermissions?: string;
     }

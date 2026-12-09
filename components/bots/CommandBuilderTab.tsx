@@ -6,6 +6,7 @@ import {
   developerApi,
   validateCommandInput,
   type BotCommand,
+  type BotCommandType,
   type SlashCommandOption,
   type SlashCommandOptionType,
 } from '@/lib/bots-api';
@@ -30,6 +31,7 @@ export function CommandBuilderTab({
 }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [commandType, setCommandType] = useState<BotCommandType>('slash');
   const [options, setOptions] = useState<SlashCommandOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +57,11 @@ export function CommandBuilderTab({
     e.preventDefault();
     setError(null);
     setStatusMsg(null);
-    const validationErr = validateCommandInput({ name, description, options });
+    const validationErr = validateCommandInput({
+      name,
+      description,
+      options: commandType === 'slash' ? options : [],
+    });
     if (validationErr) {
       setError(validationErr);
       return;
@@ -66,16 +72,22 @@ export function CommandBuilderTab({
       await developerApi.upsertCommand(botId, {
         name: name.trim().toLowerCase(),
         description: description.trim(),
-        options: options.map((o) => ({
-          name: o.name.trim().toLowerCase(),
-          description: o.description.trim(),
-          type: o.type,
-          required: Boolean(o.required),
-        })),
+        type: commandType,
+        options:
+          commandType === 'slash'
+            ? options.map((o) => ({
+                name: o.name.trim().toLowerCase(),
+                description: o.description.trim(),
+                type: o.type,
+                required: Boolean(o.required),
+              }))
+            : [],
       });
-      setStatusMsg(`Saved /${name.trim().toLowerCase()} to bot_commands.`);
+      const prefix = commandType === 'slash' ? '/' : '';
+      setStatusMsg(`Saved ${prefix}${name.trim().toLowerCase()} to bot_commands.`);
       setName('');
       setDescription('');
+      setCommandType('slash');
       setOptions([]);
       onChanged();
     } catch (err: any) {
@@ -118,27 +130,40 @@ export function CommandBuilderTab({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-300">Command Name</label>
+              <label className="text-xs font-medium text-zinc-300">Trigger Name</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value.toLowerCase().replace(/\s+/g, '_'))}
-                placeholder="e.g. warn"
+                placeholder={commandType === 'slash' ? 'e.g. warn' : 'e.g. quote_message'}
                 maxLength={32}
               />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-300">Command Type</label>
+              <select
+                value={commandType}
+                onChange={(e) => setCommandType(e.target.value as BotCommandType)}
+                className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-sm text-zinc-100"
+              >
+                <option value="slash">Slash Trigger (/name)</option>
+                <option value="message_context">Context Command (Message)</option>
+                <option value="user_context">Context Command (User)</option>
+              </select>
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-zinc-300">Description</label>
               <Input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Issue a moderation warning to a user"
+                placeholder="Describe what this action does"
                 maxLength={100}
               />
             </div>
           </div>
 
+          {commandType === 'slash' && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-300">
@@ -219,12 +244,20 @@ export function CommandBuilderTab({
               </div>
             ))}
           </div>
+          )}
 
           {name.trim() && (
             <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200 flex items-center gap-2 flex-wrap">
               <Terminal className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="font-mono font-semibold">/{name.trim().toLowerCase()}</span>
-              {options.map((o, i) => (
+              <span className="font-mono font-semibold">
+                {commandType === 'slash' ? `/${name.trim().toLowerCase()}` : name.trim().toLowerCase()}
+              </span>
+              {commandType !== 'slash' && (
+                <Badge>
+                  {commandType === 'message_context' ? 'Right-Click Message' : 'Right-Click User'}
+                </Badge>
+              )}
+              {commandType === 'slash' && options.map((o, i) => (
                 <span key={i} className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[11px]">
                   {o.name || `opt${i + 1}`}:{o.type}
                 </span>
@@ -256,8 +289,10 @@ export function CommandBuilderTab({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-sm font-semibold text-indigo-300">
-                      /{cmd.name}
+                      {(cmd.type ?? 'slash') === 'slash' ? `/${cmd.name}` : cmd.name}
                     </span>
+                    {cmd.type === 'message_context' && <Badge>Message Action</Badge>}
+                    {cmd.type === 'user_context' && <Badge>User Action</Badge>}
                     {(cmd.options || []).map((o) => (
                       <Badge key={o.name}>
                         {o.name}: {o.type}
