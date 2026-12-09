@@ -104,10 +104,35 @@ export interface BotApplication {
   teamMemberIds: string[];
   flags: number;
   isVerified: boolean;
+  isPublic?: boolean;
+  featured?: boolean;
+  category?: string;
+  user_app_scopes?: string[];
   isBot: true;
   webhookUrl: string | null;
   messageCount: number;
   apiCalls: number;
+  createdAt: string;
+}
+
+export interface BotAuditLogItem {
+  id: string;
+  botId: string;
+  actorId: string;
+  actionType: string;
+  targetId: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface IncomingWebhookItem {
+  webhookId: string;
+  botId: string;
+  channelId: string;
+  name: string;
+  token?: string;
+  path: string;
+  url?: string;
   createdAt: string;
 }
 
@@ -253,7 +278,16 @@ export const developerApi = {
 
   async updateBot(
     botId: string,
-    payload: { name?: string; description?: string; avatarUrl?: string | null; flags?: number }
+    payload: {
+      name?: string;
+      description?: string;
+      avatarUrl?: string | null;
+      flags?: number;
+      isPublic?: boolean;
+      featured?: boolean;
+      category?: string;
+      user_app_scopes?: string[];
+    }
   ): Promise<BotApplication> {
     const res = await devFetch<{ bot: BotApplication }>(`/api/bots/bots/${encodeURIComponent(botId)}`, {
       method: 'PATCH',
@@ -331,5 +365,50 @@ export const developerApi = {
 
   async getAnalytics(botId: string): Promise<BotAnalytics> {
     return devFetch<BotAnalytics>(`/api/bots/bots/${encodeURIComponent(botId)}/analytics`);
+  },
+
+  async listAuditLogs(
+    botId: string,
+    filters: { actionType?: string; targetId?: string; from?: string; to?: string; limit?: number } = {}
+  ): Promise<BotAuditLogItem[]> {
+    const qs = new URLSearchParams();
+    if (filters.actionType) qs.set('actionType', filters.actionType);
+    if (filters.targetId) qs.set('targetId', filters.targetId);
+    if (filters.from) qs.set('from', filters.from);
+    if (filters.to) qs.set('to', filters.to);
+    if (filters.limit) qs.set('limit', String(filters.limit));
+    const query = qs.toString();
+    const res = await devFetch<{ logs: BotAuditLogItem[] }>(
+      `/api/bots/bots/${encodeURIComponent(botId)}/audit-logs${query ? `?${query}` : ''}`
+    );
+    return res.logs ?? [];
+  },
+
+  async listIncomingWebhooks(botId: string): Promise<IncomingWebhookItem[]> {
+    const res = await devFetch<{ webhooks: IncomingWebhookItem[] }>(
+      `/api/bots/bots/${encodeURIComponent(botId)}/incoming-webhooks`
+    );
+    return res.webhooks ?? [];
+  },
+
+  async createIncomingWebhook(
+    botId: string,
+    payload: { channelId: string; name?: string }
+  ): Promise<IncomingWebhookItem> {
+    const res = await devFetch<{ webhook: IncomingWebhookItem }>(
+      `/api/bots/bots/${encodeURIComponent(botId)}/incoming-webhooks`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.webhook;
+  },
+
+  async deleteIncomingWebhook(botId: string, webhookId: string): Promise<void> {
+    await devFetch(
+      `/api/bots/bots/${encodeURIComponent(botId)}/incoming-webhooks/${encodeURIComponent(webhookId)}`,
+      { method: 'DELETE' }
+    );
   },
 };

@@ -31,8 +31,11 @@ import { TokenManagerTab } from '@/components/bots/TokenManagerTab';
 import { WebhookTab } from '@/components/bots/WebhookTab';
 import { TeamTab } from '@/components/bots/TeamTab';
 import { AnalyticsTab } from '@/components/bots/AnalyticsTab';
+import { AuditLogsTab } from '@/components/bots/AuditLogsTab';
+import { VerificationTab } from '@/components/bots/VerificationTab';
+import { FileText, ShieldCheck } from 'lucide-react';
 
-type TabKey = 'overview' | 'commands' | 'token' | 'webhook' | 'team' | 'analytics';
+type TabKey = 'overview' | 'commands' | 'token' | 'webhook' | 'team' | 'analytics' | 'audit' | 'verification';
 
 export default function BotManagePage() {
   const params = useParams<{ id: string }>();
@@ -50,6 +53,9 @@ export default function BotManagePage() {
   const [editDesc, setEditDesc] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
   const [editIntents, setEditIntents] = useState<number[]>([]);
+  const [editIsPublic, setEditIsPublic] = useState(false);
+  const [editFeatured, setEditFeatured] = useState(false);
+  const [editCategory, setEditCategory] = useState('Utility');
   const [savingGeneral, setSavingGeneral] = useState(false);
   const [generalMsg, setGeneralMsg] = useState<string | null>(null);
 
@@ -75,6 +81,9 @@ export default function BotManagePage() {
       setEditDesc(botData.description);
       setEditAvatar(botData.avatarUrl || '');
       setEditIntents(extractSelectedIntentBits(botData.flags));
+      setEditIsPublic(Boolean(botData.isPublic));
+      setEditFeatured(Boolean(botData.featured));
+      setEditCategory(botData.category || 'Utility');
       setCommands(cmdList);
       setAnalytics(stats);
     } catch (err: any) {
@@ -116,6 +125,9 @@ export default function BotManagePage() {
         description: editDesc.trim(),
         avatarUrl: editAvatar.trim() ? editAvatar.trim() : null,
         flags: combineIntentsBitmask(editIntents),
+        isPublic: editIsPublic,
+        featured: editFeatured,
+        category: editCategory,
       });
       setBot(updated);
       setGeneralMsg('Bot settings and Scopes saved.');
@@ -140,6 +152,8 @@ export default function BotManagePage() {
     { key: 'webhook', label: 'Webhook Setup', icon: <Webhook className="w-4 h-4" /> },
     { key: 'team', label: 'Team Management', icon: <Users className="w-4 h-4" /> },
     { key: 'analytics', label: 'Analytics', icon: <Activity className="w-4 h-4" /> },
+    { key: 'audit', label: 'Audit Logs', icon: <FileText className="w-4 h-4" /> },
+    { key: 'verification', label: 'Verification', icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
   return (
@@ -182,7 +196,20 @@ export default function BotManagePage() {
             </Link>
           </Card>
         ) : bot ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="space-y-4">
+            {!bot.isVerified && (bot.flags & (1 << 9)) === 0 && (
+              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+                <span>This bot is unverified and may be malicious. Unverified bots cannot exceed 100 Space installs.</span>
+                <button
+                  type="button"
+                  onClick={() => setTab('verification')}
+                  className="text-amber-100 font-semibold underline shrink-0"
+                >
+                  View Verification
+                </button>
+              </div>
+            )}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <aside className="lg:col-span-3 space-y-1">
               {TABS.map((t) => (
                 <button
@@ -267,6 +294,38 @@ export default function BotManagePage() {
                           })}
                         </div>
                       </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+                        <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editIsPublic}
+                            onChange={(e) => setEditIsPublic(e.target.checked)}
+                          />
+                          <span>List in Public App Directory</span>
+                        </label>
+                        <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editFeatured}
+                            onChange={(e) => setEditFeatured(e.target.checked)}
+                          />
+                          <span>Featured App Slot</span>
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-zinc-400">Category</span>
+                          <select
+                            value={editCategory}
+                            onChange={(e) => setEditCategory(e.target.value)}
+                            className="h-8 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 text-xs text-zinc-100"
+                          >
+                            {['Moderation', 'Games', 'Utility', 'AI'].map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
                       <Button type="submit" disabled={savingGeneral}>
                         {savingGeneral ? 'Saving...' : 'Save Changes'}
                       </Button>
@@ -344,7 +403,12 @@ export default function BotManagePage() {
                   onRefresh={() => void refreshAnalytics()}
                 />
               )}
+
+              {tab === 'audit' && <AuditLogsTab botId={bot.id} />}
+
+              {tab === 'verification' && <VerificationTab bot={bot} />}
             </section>
+          </div>
           </div>
         ) : null}
       </main>
