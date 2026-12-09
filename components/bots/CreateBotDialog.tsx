@@ -166,7 +166,7 @@ export function CreateBotDialog({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-medium text-zinc-300">Gateway Intents</label>
+              <label className="text-xs font-medium text-zinc-300">Agent Scopes</label>
               <div className="space-y-2">
                 {GATEWAY_INTENTS.map((intent) => {
                   const checked = selectedIntents.includes(intent.bit);

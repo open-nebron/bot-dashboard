@@ -86,7 +86,7 @@ export default function DeveloperDashboardPage() {
             </div>
             <div>
               <h1 className="text-sm font-bold tracking-tight">Nebron Developer Portal</h1>
-              <p className="text-[11px] text-zinc-400">Bots, Slash Commands & Gateway Apps</p>
+              <p className="text-[11px] text-zinc-400">Bots, Custom Triggers & Gateway Apps</p>
             </div>
           </div>
           {sessionUser && (
@@ -151,7 +151,7 @@ export default function DeveloperDashboardPage() {
               <div>
                 <h2 className="text-xl font-bold">My Bots</h2>
                 <p className="text-xs text-zinc-400">
-                  Manage gateway intents, slash commands, tokens, webhooks, teams, and analytics.
+                  Manage scopes, custom triggers, tokens, webhooks, teams, and analytics.
                 </p>
               </div>
               <Button type="button" onClick={() => setCreateOpen(true)}>
@@ -173,7 +173,7 @@ export default function DeveloperDashboardPage() {
                 <Bot className="w-8 h-8 text-indigo-400 mx-auto" />
                 <div className="text-sm font-semibold">No bot applications yet</div>
                 <p className="text-xs text-zinc-400 max-w-sm mx-auto">
-                  Create your first Nebron Bot to receive Gateway events, respond with embeds/modals, and expose slash commands.
+                  Create your first Nebron Bot to receive Gateway events, send Cards/Panels/Forms, and expose custom triggers.
                 </p>
                 <div className="pt-2">
                   <Button type="button" onClick={() => setCreateOpen(true)}>

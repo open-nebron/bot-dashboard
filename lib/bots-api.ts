@@ -40,8 +40,8 @@ export const GATEWAY_INTENTS = [
   {
     bit: 1 << 6,
     key: 'INTERACTIONS',
-    label: 'Interactions',
-    description: 'Receive slash commands, button clicks, select menus, and modal submits.',
+    label: 'Actions & Triggers',
+    description: 'Receive custom triggers, context actions, clickables, dropdowns, and form submits.',
   },
   {
     bit: 1 << 7,
@@ -53,11 +53,11 @@ export const GATEWAY_INTENTS = [
 
 export const BOT_PERMISSION_PRESETS = [
   { key: 'VIEW_CHANNEL', bit: PermissionBits.VIEW_CHANNEL, label: 'Read Messages & Channels' },
-  { key: 'SEND_MESSAGES', bit: PermissionBits.SEND_MESSAGES, label: 'Send Messages & Embeds' },
+  { key: 'SEND_MESSAGES', bit: PermissionBits.SEND_MESSAGES, label: 'Send Messages & Cards' },
   { key: 'MANAGE_MESSAGES', bit: PermissionBits.MANAGE_MESSAGES, label: 'Manage / Delete Messages' },
   { key: 'MANAGE_ROLES', bit: PermissionBits.MANAGE_ROLES, label: 'Manage Member Roles' },
   { key: 'ADD_REACTIONS', bit: PermissionBits.ADD_REACTIONS, label: 'Add Reactions' },
-  { key: 'EMBED_LINKS', bit: PermissionBits.EMBED_LINKS, label: 'Embed Rich Cards' },
+  { key: 'EMBED_LINKS', bit: PermissionBits.EMBED_LINKS, label: 'Send Rich Cards' },
   { key: 'CONNECT', bit: PermissionBits.CONNECT, label: 'Connect to Voice Channels' },
 ] as const;
 
@@ -133,7 +133,7 @@ export function validateCommandInput(params: {
     return 'Command description is required (max 100 characters).';
   }
   if (params.options.length > 5) {
-    return 'A slash command can have at most 5 options.';
+    return 'A custom trigger can have at most 5 options.';
   }
   for (const opt of params.options) {
     if (!/^[a-z0-9_-]{1,32}$/.test(opt.name.trim().toLowerCase())) {

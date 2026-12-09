@@ -118,7 +118,7 @@ export default function BotManagePage() {
         flags: combineIntentsBitmask(editIntents),
       });
       setBot(updated);
-      setGeneralMsg('Bot settings and Gateway Intents saved.');
+      setGeneralMsg('Bot settings and Scopes saved.');
     } catch (err: any) {
       setError(err?.message || 'Could not update bot');
     } finally {
@@ -135,7 +135,7 @@ export default function BotManagePage() {
 
   const TABS: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
     { key: 'overview', label: 'General & OAuth2', icon: <Settings className="w-4 h-4" /> },
-    { key: 'commands', label: 'Slash Commands', icon: <Terminal className="w-4 h-4" /> },
+    { key: 'commands', label: 'Custom Triggers', icon: <Terminal className="w-4 h-4" /> },
     { key: 'token', label: 'Token Manager', icon: <KeyRound className="w-4 h-4" /> },
     { key: 'webhook', label: 'Webhook Setup', icon: <Webhook className="w-4 h-4" /> },
     { key: 'team', label: 'Team Management', icon: <Users className="w-4 h-4" /> },
@@ -205,7 +205,7 @@ export default function BotManagePage() {
               {tab === 'overview' && (
                 <>
                   <Card>
-                    <h2 className="text-base font-semibold mb-4">Profile & Gateway Intents</h2>
+                    <h2 className="text-base font-semibold mb-4">Profile & Agent Scopes</h2>
                     {generalMsg && (
                       <div className="mb-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
                         {generalMsg}
@@ -235,7 +235,7 @@ export default function BotManagePage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-xs font-medium text-zinc-300">Gateway Intents</label>
+                        <label className="text-xs font-medium text-zinc-300">Agent Scopes</label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {GATEWAY_INTENTS.map((intent) => {
                             const checked = editIntents.includes(intent.bit);

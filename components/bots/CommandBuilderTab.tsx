@@ -112,9 +112,9 @@ export function CommandBuilderTab({
     <div className="space-y-6">
       <Card>
         <div className="mb-4">
-          <h3 className="text-base font-semibold">Visual Slash Command Builder</h3>
+          <h3 className="text-base font-semibold">Visual Custom Trigger Builder</h3>
           <p className="text-xs text-zinc-400">
-            Create slash commands visually with up to 5 typed options. No raw JSON required.
+            Create slash triggers (up to 5 typed options) or right-click Context Actions. No raw JSON required.
           </p>
         </div>
 
@@ -141,15 +141,15 @@ export function CommandBuilderTab({
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-300">Command Type</label>
+              <label className="text-xs font-medium text-zinc-300">Trigger Type</label>
               <select
                 value={commandType}
                 onChange={(e) => setCommandType(e.target.value as BotCommandType)}
                 className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-sm text-zinc-100"
               >
-                <option value="slash">Slash Trigger (/name)</option>
-                <option value="message_context">Context Command (Message)</option>
-                <option value="user_context">Context Command (User)</option>
+                <option value="slash">Custom Trigger (/name)</option>
+                <option value="message_context">Context Action (Message)</option>
+                <option value="user_context">Context Action (User)</option>
               </select>
             </div>
             <div className="space-y-1.5">
@@ -267,7 +267,7 @@ export function CommandBuilderTab({
 
           <div className="flex justify-end">
             <Button type="submit" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Slash Command'}
+              {saving ? 'Saving...' : 'Save Trigger'}
             </Button>
           </div>
         </form>
@@ -275,10 +275,10 @@ export function CommandBuilderTab({
 
       <Card>
         <h4 className="text-sm font-semibold mb-3">
-          Registered Commands ({commands.length})
+          Registered Custom Triggers ({commands.length})
         </h4>
         {commands.length === 0 ? (
-          <p className="text-xs text-zinc-500">No commands registered yet.</p>
+          <p className="text-xs text-zinc-500">No triggers registered yet.</p>
         ) : (
           <div className="space-y-2">
             {commands.map((cmd) => (
