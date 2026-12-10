@@ -12,6 +12,13 @@ import {
 } from '@/lib/bots-api';
 import { Badge, Button, Card, Input } from '@/components/ui/primitives';
 
+const PERMISSION_PRESETS: Array<{ value: string; label: string }> = [
+  { value: '0', label: 'Everyone' },
+  { value: '560', label: 'Moderator Only' },
+  { value: '32', label: 'Ban Members Only' },
+  { value: '128', label: 'Admin Only' },
+];
+
 const OPTION_TYPES: Array<{ value: SlashCommandOptionType; label: string }> = [
   { value: 'string', label: 'String' },
   { value: 'integer', label: 'Integer' },
@@ -32,6 +39,7 @@ export function CommandBuilderTab({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [commandType, setCommandType] = useState<BotCommandType>('slash');
+  const [defaultMemberPermissions, setDefaultMemberPermissions] = useState<string>('0');
   const [options, setOptions] = useState<SlashCommandOption[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +81,7 @@ export function CommandBuilderTab({
         name: name.trim().toLowerCase(),
         description: description.trim(),
         type: commandType,
+        defaultMemberPermissions,
         options:
           commandType === 'slash'
             ? options.map((o) => ({
@@ -88,6 +97,7 @@ export function CommandBuilderTab({
       setName('');
       setDescription('');
       setCommandType('slash');
+      setDefaultMemberPermissions('0');
       setOptions([]);
       onChanged();
     } catch (err: any) {
@@ -160,6 +170,20 @@ export function CommandBuilderTab({
                 placeholder="Describe what this action does"
                 maxLength={100}
               />
+            </div>
+            <div className="sm:col-span-2 space-y-1">
+              <label className="text-xs text-zinc-400">Who Can Use</label>
+              <select
+                value={defaultMemberPermissions}
+                onChange={(e) => setDefaultMemberPermissions(e.target.value)}
+                className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-sm text-zinc-100"
+              >
+                {PERMISSION_PRESETS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
