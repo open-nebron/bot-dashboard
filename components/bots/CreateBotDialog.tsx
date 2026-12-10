@@ -189,6 +189,14 @@ export function CreateBotDialog({
                   );
                 })}
               </div>
+              {selectedIntents.includes(1 << 7) && (
+                <div
+                  title="Bots in Voice Channels can record audio depending on your local laws. Ensure you have consent."
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200"
+                >
+                  <span className="font-semibold">Voice Permissions:</span> Bots in Voice Channels can record audio depending on your local laws. Ensure you have consent.
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">

@@ -293,6 +293,14 @@ export default function BotManagePage() {
                             );
                           })}
                         </div>
+                        {editIntents.includes(1 << 7) && (
+                          <div
+                            title="Bots in Voice Channels can record audio depending on your local laws. Ensure you have consent."
+                            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200"
+                          >
+                            <span className="font-semibold">Voice Permissions:</span> Bots in Voice Channels can record audio depending on your local laws. Ensure you have consent.
+                          </div>
+                        )}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
                         <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
